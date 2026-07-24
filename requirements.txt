@@ -1,0 +1,16 @@
+# CobraTrade API Dependencies
+# (Freqtrade is installed via Docker image)
+
+# API Server
+fastapi==0.139.0
+uvicorn==0.50.0
+pydantic==2.13.4
+pyjwt==2.13.0
+aiofiles==25.1.0
+
+# Crypto
+web3>=6.0.0
+httpx>=0.24.1
+
+# Utils
+python-dotenv>=1.0.0

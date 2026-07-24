@@ -1,0 +1,25 @@
+---
+services:
+  cobratrade:
+    build: .
+    restart: unless-stopped
+    container_name: cobratrade-bot
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+    environment:
+      - TZ=Europe/Paris
+      - FREQTRADE__EXCHANGE__KEY=${BINANCE_API_KEY}
+      - FREQTRADE__EXCHANGE__SECRET=${BINANCE_SECRET}
+      - FREQTRADE__API_SERVER__JWT_SECRET_KEY=${JWT_SECRET}
+      - FREQTRADE__API_SERVER__USERNAME=${API_USERNAME}
+      - FREQTRADE__API_SERVER__PASSWORD=${API_PASSWORD}
+      - FREQTRADE__TELEGRAM__TOKEN=${TELEGRAM_TOKEN}
+      - FREQTRADE__TELEGRAM__CHAT_ID=${TELEGRAM_CHAT_ID}
+      - OWNER_WALLET=${OWNER_WALLET}
+      - POLYGON_RPC=${POLYGON_RPC}
+    volumes:
+      - cobratrade-data:/freqtrade/user_data
+
+volumes:
+  cobratrade-data:
