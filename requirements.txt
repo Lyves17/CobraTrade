@@ -1,5 +1,5 @@
-# CobraTrade API Dependencies
-# (Freqtrade is installed via Docker image)
+# CobraTrade API + Trading Engine Dependencies
+# (Freqtrade is installed via Docker image for bot mode)
 
 # API Server
 fastapi==0.139.0
@@ -8,9 +8,20 @@ pydantic==2.13.4
 pyjwt==2.13.0
 aiofiles==25.1.0
 
-# Crypto
+# Database
+pymongo[srv]==4.14.1
+
+# Trading Engine
+ccxt>=4.5.4
+numpy>=2.0
+pandas>=2.2.0
+ta-lib>=0.6.8
+
+# Crypto Payments
 web3>=6.0.0
 httpx>=0.24.1
 
 # Utils
 python-dotenv>=1.0.0
+schedule>=1.2.0
+psutil>=7.2.0

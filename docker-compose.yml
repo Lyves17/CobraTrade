@@ -5,15 +5,23 @@ services:
     restart: unless-stopped
     container_name: cobratrade-bot
     ports:
-      - "8080:8080"
       - "8081:8081"
     environment:
       - TZ=Europe/Paris
+      - DRY_RUN=true
+      - TRADE_INTERVAL=300
+      - STAKE_AMOUNT=30
       - PORT=8081
     env_file:
       - .env
     volumes:
-      - cobratrade-data:/freqtrade/user_data
+      - cobratrade-data:/app/user_data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
 
 volumes:
   cobratrade-data:

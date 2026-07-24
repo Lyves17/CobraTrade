@@ -1,31 +1,46 @@
-FROM freqtradeorg/freqtrade:stable
+FROM python:3.12-slim
 
-LABEL maintainer="CobraTrade <cobratrade@example.com>"
-LABEL description="CobraTrade - AI Crypto Trading Bot SaaS"
+LABEL maintainer="CobraTrade"
+LABEL description="CobraTrade - Automated Crypto Trading Platform"
 
-USER root
+# Install system dependencies
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    build-essential \
+    libssl-dev \
+    libffi-dev \
+    gcc \
+    gfortran \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
 
-# Copy strategy
-COPY user_data/strategies/CobraStrategy.py /freqtrade/user_data/strategies/
+# Create app directory
+WORKDIR /app
 
-# Copy config
-COPY config.json /freqtrade/user_data/config.json
+# Install Python dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
 
-# Copy CobraTrade API
-COPY cobratrade_api/ /freqtrade/user_data/cobratrade_api/
+# Copy application code
+COPY . .
 
-# Copy entrypoint
-COPY entrypoint.sh /freqtrade/entrypoint.sh
-RUN chmod +x /freqtrade/entrypoint.sh
+# Create directories
+RUN mkdir -p /app/user_data/logs
 
-# Install additional Python dependencies for the API
-RUN pip install --no-cache-dir fastapi uvicorn pyjwt pydantic web3 httpx python-dotenv
+# Set environment variables
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV DRY_RUN=true
+ENV TRADE_INTERVAL=300
+ENV STAKE_AMOUNT=30
+ENV PORT=8081
 
-# Create logs directory
-RUN mkdir -p /freqtrade/user_data/logs && chown -R ftuser:ftuser /freqtrade/user_data
+EXPOSE 8081
 
-USER ftuser
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
+    CMD curl -f http://localhost:8081/ || exit 1
 
-EXPOSE 8080 8081
-
-ENTRYPOINT ["/freqtrade/entrypoint.sh"]
+# Run the worker (API + Trading Engine)
+CMD ["python", "worker.py"]
