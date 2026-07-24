@@ -1,0 +1,29 @@
+services:
+  # CobraTrade - Single service running bot + API
+  - type: web
+    name: cobratrade
+    runtime: docker
+    plan: starter
+    dockerfilePath: Dockerfile
+    envVars:
+      - key: TZ
+        value: Europe/Paris
+      - key: BINANCE_API_KEY
+        sync: false
+      - key: BINANCE_SECRET
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: API_USERNAME
+        value: cobra_admin
+      - key: API_PASSWORD
+        generateValue: true
+      - key: OWNER_WALLET
+        sync: false
+      - key: POLYGON_RPC
+        value: https://polygon-rpc.com
+      - key: TELEGRAM_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+    autoDeploy: true
