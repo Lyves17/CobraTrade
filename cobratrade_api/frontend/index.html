@@ -98,6 +98,42 @@
         .signal-sell { color: #ff4444; font-weight: bold; }
         .no-signals { text-align: center; color: #666; padding: 3rem; background: #1a1a1a; border-radius: 12px; border: 1px solid #333; }
 
+        .bot-status-bar { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.5rem; background: #1a1a1a; border: 1px solid #333; border-radius: 12px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .status-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+        .status-dot.running { background: #00ff88; box-shadow: 0 0 8px #00ff88; animation: pulse 2s infinite; }
+        .status-dot.stopped { background: #ff4444; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+        .bot-status-bar .label { color: #888; font-size: 0.85rem; }
+        .bot-status-bar .val { color: #fff; font-size: 0.95rem; font-weight: 600; }
+        .bot-status-bar .sep { width: 1px; height: 24px; background: #333; }
+
+        .section-title { color: #fff; font-size: 1.3rem; margin: 2rem 0 1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .section-title span { font-size: 1.1rem; }
+
+        .market-table { width: 100%; border-collapse: collapse; background: #1a1a1a; border-radius: 12px; overflow: hidden; border: 1px solid #333; }
+        .market-table th { background: #111; color: #888; padding: 0.8rem 1rem; text-align: left; font-size: 0.8rem; text-transform: uppercase; border-bottom: 1px solid #333; }
+        .market-table td { padding: 0.7rem 1rem; border-bottom: 1px solid #222; font-size: 0.9rem; color: #ddd; }
+        .market-table tr:hover { background: #222; }
+        .market-table .pair-name { font-weight: 700; color: #fff; }
+        .market-table .price-up { color: #00ff88; }
+        .market-table .price-down { color: #ff4444; }
+        .market-loading { text-align: center; color: #666; padding: 2rem; background: #1a1a1a; border-radius: 12px; border: 1px solid #333; }
+
+        .activity-log { background: #1a1a1a; border: 1px solid #333; border-radius: 12px; overflow: hidden; max-height: 400px; overflow-y: auto; }
+        .activity-item { display: flex; align-items: flex-start; gap: 1rem; padding: 0.9rem 1.2rem; border-bottom: 1px solid #222; transition: background 0.15s; }
+        .activity-item:hover { background: #222; }
+        .activity-item:last-child { border-bottom: none; }
+        .activity-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; flex-shrink: 0; }
+        .activity-icon.signal { background: #00ff8820; color: #00ff88; }
+        .activity-icon.trade { background: #f6851b20; color: #f6851b; }
+        .activity-icon.scan { background: #3333ff20; color: #6666ff; }
+        .activity-text { flex: 1; }
+        .activity-text .msg { color: #ddd; font-size: 0.9rem; }
+        .activity-text .time { color: #666; font-size: 0.78rem; margin-top: 0.2rem; }
+        .activity-empty { text-align: center; color: #666; padding: 3rem; }
+
+        .dash-section { margin-bottom: 2.5rem; }
+
         footer { padding: 3rem 2rem; text-align: center; border-top: 1px solid #222; color: #444; }
     </style>
 </head>
@@ -250,6 +286,23 @@
             </div>
         </div>
 
+        <!-- Bot Status Bar -->
+        <div class="bot-status-bar" id="bot-status-bar">
+            <div class="status-dot" id="bot-dot"></div>
+            <div><span class="label">Statut</span><br><span class="val" id="bot-status-text">Chargement...</span></div>
+            <div class="sep"></div>
+            <div><span class="label">Exchange</span><br><span class="val" id="bot-exchange">-</span></div>
+            <div class="sep"></div>
+            <div><span class="label">Mode</span><br><span class="val" id="bot-mode">-</span></div>
+            <div class="sep"></div>
+            <div><span class="label">Dernier scan</span><br><span class="val" id="bot-last-scan">-</span></div>
+            <div class="sep"></div>
+            <div><span class="label">Scan toutes les</span><br><span class="val" id="bot-interval">-</span></div>
+            <div class="sep"></div>
+            <div><span class="label">Stake</span><br><span class="val" id="bot-stake">-</span></div>
+        </div>
+
+        <!-- Stats Grid -->
         <div class="dash-grid">
             <div class="dash-card">
                 <h3>Plan actuel</h3>
@@ -262,9 +315,14 @@
                 <div class="sub">Reset a minuit UTC</div>
             </div>
             <div class="dash-card">
-                <h3>Win Rate</h3>
-                <div class="value">72.6%</div>
-                <div class="sub">Base sur 435 trades</div>
+                <h3>Signaux totaux (bot)</h3>
+                <div class="value" id="bot-total-signals">0</div>
+                <div class="sub">Depuis le demarrage</div>
+            </div>
+            <div class="dash-card">
+                <h3>Trades effectues</h3>
+                <div class="value" id="bot-total-trades">0</div>
+                <div class="sub">Simules (dry run)</div>
             </div>
             <div class="dash-card">
                 <h3>API Key</h3>
@@ -273,10 +331,27 @@
             </div>
         </div>
 
-        <div class="signals-section">
-            <h2>Signaux recents</h2>
+        <!-- Market Prices -->
+        <div class="dash-section">
+            <h2 class="section-title"><span>&#x1f4ca;</span> Prix en direct (KuCoin)</h2>
+            <div id="market-container">
+                <div class="market-loading">Chargement des prix...</div>
+            </div>
+        </div>
+
+        <!-- Recent Signals -->
+        <div class="dash-section">
+            <h2 class="section-title"><span>&#x1f534;</span> Signaux recents</h2>
             <div id="signals-container">
                 <p class="no-signals">Chargement des signaux...</p>
+            </div>
+        </div>
+
+        <!-- Activity Log -->
+        <div class="dash-section">
+            <h2 class="section-title"><span>&#x1f4dc;</span> Activite du bot</h2>
+            <div class="activity-log" id="activity-log">
+                <div class="activity-empty">Chargement de l'activite...</div>
             </div>
         </div>
     </div>
@@ -286,12 +361,18 @@
 const API = "https://cobratrade.onrender.com";
 let token = localStorage.getItem("ct_token");
 let userEmail = localStorage.getItem("ct_email");
+let refreshInterval = null;
 
 function showPage(name) {
     document.querySelectorAll(".page").forEach(function(p) { p.classList.remove("active"); });
     document.getElementById("page-" + name).classList.add("active");
     window.scrollTo(0, 0);
-    if (name === "dashboard" && token) loadDashboard();
+    if (name === "dashboard" && token) {
+        loadDashboard();
+        startAutoRefresh();
+    } else {
+        stopAutoRefresh();
+    }
 }
 
 function goRegister(plan) {
@@ -360,10 +441,125 @@ async function handleLogin(e) {
 
 function logout() {
     token = null; userEmail = null;
+    stopAutoRefresh();
     ["ct_token","ct_email","ct_api_key","ct_plan"].forEach(function(k){ localStorage.removeItem(k); });
     updateNav(); showPage("landing");
 }
 
+function startAutoRefresh() {
+    stopAutoRefresh();
+    refreshInterval = setInterval(function() {
+        loadBotStatus();
+        loadMarket();
+        loadActivity();
+    }, 60000);
+}
+
+function stopAutoRefresh() {
+    if (refreshInterval) { clearInterval(refreshInterval); refreshInterval = null; }
+}
+
+function timeAgo(isoStr) {
+    if (!isoStr) return "-";
+    var diff = (Date.now() - new Date(isoStr).getTime()) / 1000;
+    if (diff < 60) return Math.floor(diff) + "s";
+    if (diff < 3600) return Math.floor(diff / 60) + "m";
+    if (diff < 86400) return Math.floor(diff / 3600) + "h";
+    return Math.floor(diff / 86400) + "j";
+}
+
+// ---- Bot Status ----
+async function loadBotStatus() {
+    try {
+        var resp = await fetch(API + "/api/v1/bot/status");
+        if (!resp.ok) return;
+        var d = await resp.json();
+        var dot = document.getElementById("bot-dot");
+        var st = d.status || "unknown";
+        dot.className = "status-dot " + (st === "running" ? "running" : "stopped");
+        document.getElementById("bot-status-text").textContent = st === "running" ? "En ligne" : "Arrete";
+        document.getElementById("bot-exchange").textContent = (d.exchange || "kucoin").toUpperCase();
+        document.getElementById("bot-mode").textContent = d.mode === "true" ? "Dry Run (simulation)" : "Live Trading";
+        document.getElementById("bot-mode").style.color = d.mode === "true" ? "#ffaa00" : "#00ff88";
+        document.getElementById("bot-last-scan").textContent = d.last_updated ? timeAgo(d.last_updated) + " ago" : "Jamais";
+        document.getElementById("bot-interval").textContent = d.trade_interval ? (d.trade_interval / 60) + " min" : "-";
+        document.getElementById("bot-stake").textContent = d.stake_amount ? "$" + d.stake_amount : "-";
+        document.getElementById("bot-total-signals").textContent = d.total_signals || 0;
+        document.getElementById("bot-total-trades").textContent = d.total_trades || 0;
+    } catch(e) { console.error("Bot status error:", e); }
+}
+
+// ---- Market Prices ----
+async function loadMarket() {
+    try {
+        var resp = await fetch(API + "/api/v1/bot/market");
+        if (!resp.ok) return;
+        var d = await resp.json();
+        var c = document.getElementById("market-container");
+        if (!d.pairs || d.pairs.length === 0) { c.innerHTML = '<div class="market-loading">Aucune donnee disponible</div>'; return; }
+        var h = '<table class="market-table"><thead><tr><th>Paire</th><th>Prix</th><th>24h %</th><th>Volume 24h</th><th>High</th><th>Low</th></tr></thead><tbody>';
+        d.pairs.forEach(function(p) {
+            var cls = p.change_24h >= 0 ? "price-up" : "price-down";
+            var arrow = p.change_24h >= 0 ? "&#9650;" : "&#9660;";
+            var price = p.price > 1 ? "$" + p.price.toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2}) : "$" + p.price;
+            var vol = p.volume_24h ? "$" + (p.volume_24h / 1000000).toFixed(1) + "M" : "-";
+            h += '<tr>';
+            h += '<td class="pair-name">' + p.pair + '</td>';
+            h += '<td>' + price + '</td>';
+            h += '<td class="' + cls + '">' + arrow + ' ' + Math.abs(p.change_24h) + '%</td>';
+            h += '<td>' + vol + '</td>';
+            h += '<td style="color:#888;">$' + (p.high_24h || 0).toLocaleString("en-US", {maximumFractionDigits:2}) + '</td>';
+            h += '<td style="color:#888;">$' + (p.low_24h || 0).toLocaleString("en-US", {maximumFractionDigits:2}) + '</td>';
+            h += '</tr>';
+        });
+        h += '</tbody></table>';
+        c.innerHTML = h;
+    } catch(e) { console.error("Market error:", e); }
+}
+
+// ---- Signals ----
+async function loadSignals() {
+    try {
+        var resp = await fetch(API + "/api/v1/signals", { headers: {"Authorization": "Bearer " + token} });
+        if (!resp.ok) return;
+        var data = await resp.json();
+        var c = document.getElementById("signals-container");
+        if (!data.signals || data.signals.length === 0) { c.innerHTML = '<p class="no-signals">Aucun signal pour le moment. Le bot scanne le marche toutes les 5 minutes.</p>'; return; }
+        var h = '<table class="signals-table"><thead><tr><th>Paire</th><th>Action</th><th>Prix</th><th>Confiance</th><th>Timeframe</th><th>Date</th></tr></thead><tbody>';
+        data.signals.forEach(function(s){
+            var cls = s.action === "buy" ? "signal-buy" : "signal-sell";
+            var d = new Date(s.timestamp).toLocaleString("fr-FR");
+            h += '<tr><td><strong>'+s.pair+'</strong></td><td class="'+cls+'">'+s.action.toUpperCase()+'</td><td>$'+s.price.toFixed(2)+'</td><td>'+(s.confidence*100).toFixed(0)+'%</td><td>'+s.timeframe+'</td><td>'+d+'</td></tr>';
+        });
+        h += '</tbody></table>';
+        c.innerHTML = h;
+    } catch(e) { console.error(e); }
+}
+
+// ---- Activity Log ----
+async function loadActivity() {
+    try {
+        var resp = await fetch(API + "/api/v1/bot/activity");
+        if (!resp.ok) return;
+        var d = await resp.json();
+        var c = document.getElementById("activity-log");
+        if (!d.activity || d.activity.length === 0) { c.innerHTML = '<div class="activity-empty">Aucune activite pour le moment.</div>'; return; }
+        var h = '';
+        d.activity.forEach(function(a) {
+            var iconCls = a.type === "trade" ? "trade" : "signal";
+            var icon = a.type === "trade" ? "&#x1f4b0;" : "&#x1f534;";
+            h += '<div class="activity-item">';
+            h += '<div class="activity-icon ' + iconCls + '">' + icon + '</div>';
+            h += '<div class="activity-text">';
+            h += '<div class="msg">' + a.message + '</div>';
+            h += '<div class="time">' + timeAgo(a.time) + ' ago</div>';
+            h += '</div></div>';
+        });
+        c.innerHTML = h;
+    } catch(e) { console.error("Activity error:", e); }
+}
+
+// ---- Load Dashboard ----
 async function loadDashboard() {
     if (!token) { showPage("login"); return; }
     try {
@@ -380,24 +576,9 @@ async function loadDashboard() {
         badge.textContent = data.plan.toUpperCase();
         badge.className = "plan-badge " + data.plan;
         loadSignals();
-    } catch(e) { console.error(e); }
-}
-
-async function loadSignals() {
-    try {
-        var resp = await fetch(API + "/api/v1/signals", { headers: {"Authorization": "Bearer " + token} });
-        if (!resp.ok) return;
-        var data = await resp.json();
-        var c = document.getElementById("signals-container");
-        if (!data.signals || data.signals.length === 0) { c.innerHTML = '<p class="no-signals">Aucun signal pour le moment. Le bot scanne le marche toutes les 5 minutes.</p>'; return; }
-        var h = '<table class="signals-table"><thead><tr><th>Paire</th><th>Action</th><th>Prix</th><th>Confiance</th><th>Timeframe</th><th>Date</th></tr></thead><tbody>';
-        data.signals.forEach(function(s){
-            var cls = s.action === "buy" ? "signal-buy" : "signal-sell";
-            var d = new Date(s.timestamp).toLocaleString("fr-FR");
-            h += '<tr><td><strong>'+s.pair+'</strong></td><td class="'+cls+'">'+s.action.toUpperCase()+'</td><td>$'+s.price.toFixed(2)+'</td><td>'+(s.confidence*100).toFixed(0)+'%</td><td>'+s.timeframe+'</td><td>'+d+'</td></tr>';
-        });
-        h += '</tbody></table>';
-        c.innerHTML = h;
+        loadBotStatus();
+        loadMarket();
+        loadActivity();
     } catch(e) { console.error(e); }
 }
 

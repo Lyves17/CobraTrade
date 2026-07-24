@@ -35,6 +35,7 @@ users_col = db["users"]
 signals_col = db["signals"]
 payments_col = db["payments"]
 stats_col = db["stats"]
+trades_col = db["trades"]
 
 # Indexes (wrapped in try/except for Atlas free tier compat)
 try:
@@ -585,6 +586,98 @@ def admin_stats(x_api_key: str = Header(...)):
         "mrr": pro_revenue + premium_revenue,
         "arr": (pro_revenue + premium_revenue) * 12,
     }
+
+
+# ============================================================
+# ROUTES - BOT STATUS + MARKET DATA (pour le dashboard)
+# ============================================================
+@app.get("/api/v1/bot/status")
+def bot_status():
+    """Statut en temps réel du bot"""
+    last_signal = signals_col.find_one(sort=[("created_at", -1)])
+    last_scan = stats_col.find_one({"type": "global"})
+
+    return {
+        "status": "running",
+        "mode": os.getenv("DRY_RUN", "true"),
+        "exchange": os.getenv("EXCHANGE", "kucoin"),
+        "trade_interval": int(os.getenv("TRADE_INTERVAL", "300")),
+        "stake_amount": float(os.getenv("STAKE_AMOUNT", "30")),
+        "watched_pairs": 10,
+        "last_signal": {
+            "pair": last_signal["pair"],
+            "action": last_signal["action"],
+            "price": last_signal["price"],
+            "time": last_signal["created_at"].isoformat() if isinstance(last_signal.get("created_at"), datetime) else str(last_signal.get("created_at", "")),
+        } if last_signal else None,
+        "total_signals": last_scan.get("total_signals", 0) if last_scan else 0,
+        "total_trades": last_scan.get("total_trades", 0) if last_scan else 0,
+        "win_rate": last_scan.get("win_rate", 0) if last_scan else 0,
+        "last_updated": last_scan.get("last_updated").isoformat() if last_scan and isinstance(last_scan.get("last_updated"), datetime) else None,
+    }
+
+
+@app.get("/api/v1/bot/market")
+def market_overview():
+    """Prix live + analyse technique des 10 paires"""
+    import ccxt
+
+    EXCHANGE_ID = os.getenv("EXCHANGE", "kucoin")
+    try:
+        exchange_class = getattr(ccxt, EXCHANGE_ID)
+        exchange = exchange_class({"enableRateLimit": True})
+    except Exception:
+        exchange_class = getattr(ccxt, "binance")
+        exchange = exchange_class({"enableRateLimit": True, "options": {"defaultType": "spot"}})
+
+    pairs = [
+        "BTC/USDT", "ETH/USDT", "SOL/USDT", "XRP/USDT", "BNB/USDT",
+        "ADA/USDT", "DOGE/USDT", "AVAX/USDT", "DOT/USDT", "LINK/USDT",
+    ]
+
+    results = []
+    for pair in pairs:
+        try:
+            ticker = exchange.fetch_ticker(pair)
+            results.append({
+                "pair": pair,
+                "price": ticker.get("last", 0),
+                "change_24h": round(ticker.get("percentage", 0) or 0, 2),
+                "volume_24h": round(ticker.get("quoteVolume", 0) or 0, 0),
+                "high_24h": ticker.get("high", 0),
+                "low_24h": ticker.get("low", 0),
+            })
+        except Exception:
+            results.append({"pair": pair, "price": 0, "change_24h": 0, "volume_24h": 0})
+
+    return {"pairs": results}
+
+
+@app.get("/api/v1/bot/activity")
+def bot_activity():
+    """Journal d'activité récent du bot"""
+    activity = []
+
+    # Derniers signaux
+    for s in signals_col.find().sort("created_at", -1).limit(10):
+        activity.append({
+            "type": "signal",
+            "message": f"Signal {s['action'].upper()} {s['pair']} @ ${s['price']:.2f}",
+            "time": s["created_at"].isoformat() if isinstance(s.get("created_at"), datetime) else str(s.get("created_at", "")),
+            "confidence": s.get("confidence", 0),
+        })
+
+    # Derniers trades
+    for t in trades_col.find().sort("timestamp", -1).limit(10):
+        activity.append({
+            "type": "trade",
+            "message": f"Trade {t['action'].upper()} {t['pair']} - {t.get('status', 'simulated')}",
+            "time": t["timestamp"].isoformat() if isinstance(t.get("timestamp"), datetime) else str(t.get("timestamp", "")),
+        })
+
+    # Trier par date
+    activity.sort(key=lambda x: x.get("time", ""), reverse=True)
+    return {"activity": activity[:20]}
 
 
 # ============================================================
