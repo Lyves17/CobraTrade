@@ -52,11 +52,14 @@ users_col = db["users"]
 stats_col = db["stats"]
 
 # ============================================================
-# EXCHANGE (Binance)
+# EXCHANGE
 # ============================================================
+EXCHANGE_ID = os.getenv("EXCHANGE", "kucoin")
+
 def get_exchange():
-    """Initialise l'exchange Binance (public data, pas besoin de clés pour les signaux)"""
-    return ccxt.binance({
+    """Initialise l'exchange pour les données publiques"""
+    exchange_class = getattr(ccxt, EXCHANGE_ID)
+    return exchange_class({
         "enableRateLimit": True,
         "options": {"defaultType": "spot"},
     })
@@ -64,12 +67,15 @@ def get_exchange():
 
 def get_user_exchange(user: dict) -> Optional[ccxt.Exchange]:
     """Crée un exchange pour un utilisateur spécifique (avec ses clés API)"""
-    if not user.get("binance_api_key") or not user.get("binance_secret"):
+    api_key = user.get("exchange_api_key") or user.get("binance_api_key")
+    secret = user.get("exchange_secret") or user.get("binance_secret")
+    if not api_key or not secret:
         return None
 
-    exchange = ccxt.binance({
-        "apiKey": user["binance_api_key"],
-        "secret": user["binance_secret"],
+    exchange_class = getattr(ccxt, EXCHANGE_ID)
+    exchange = exchange_class({
+        "apiKey": api_key,
+        "secret": secret,
         "enableRateLimit": True,
         "options": {"defaultType": "spot"},
     })

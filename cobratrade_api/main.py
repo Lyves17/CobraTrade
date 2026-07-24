@@ -36,14 +36,17 @@ signals_col = db["signals"]
 payments_col = db["payments"]
 stats_col = db["stats"]
 
-# Indexes
-users_col.create_index("email", unique=True)
-users_col.create_index("api_key", unique=True)
-users_col.create_index("wallet_address")
-signals_col.create_index("created_at", pymongo.DESCENDING)
-signals_col.create_index("pair")
-payments_col.create_index("wallet")
-payments_col.create_index("status")
+# Indexes (wrapped in try/except for Atlas free tier compat)
+try:
+    users_col.create_index("email", unique=True)
+    users_col.create_index("api_key", unique=True)
+    users_col.create_index("wallet_address")
+    signals_col.create_index([("created_at", -1)])
+    signals_col.create_index("pair")
+    payments_col.create_index("wallet")
+    payments_col.create_index("status")
+except Exception as e:
+    print(f"Warning: Could not create indexes: {e}")
 
 # ============================================================
 # APP
