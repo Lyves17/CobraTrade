@@ -6,420 +6,403 @@
     <title>CobraTrade - AI Crypto Trading Bot</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            background: #0a0a0a;
-            color: #e0e0e0;
-            font-family: 'Segoe UI', system-ui, sans-serif;
-            overflow-x: hidden;
-        }
-        .hero {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            background: linear-gradient(180deg, #0a0a0a 0%, #0f1a0f 50%, #0a0a0a 100%);
-            padding: 2rem;
-        }
+        body { background: #0a0a0a; color: #e0e0e0; font-family: 'Segoe UI', system-ui, sans-serif; overflow-x: hidden; }
+        a { color: #00ff88; text-decoration: none; cursor: pointer; }
+
+        .page { display: none; }
+        .page.active { display: block; }
+
+        nav { position: fixed; top: 0; width: 100%; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; background: rgba(10,10,10,0.95); border-bottom: 1px solid #1a1a1a; z-index: 100; }
+        .nav-logo { font-size: 1.5rem; font-weight: bold; color: #00ff88; cursor: pointer; }
+        .nav-links { display: flex; gap: 1rem; align-items: center; }
+        .nav-links button { background: transparent; border: 1px solid #333; color: #aaa; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s; }
+        .nav-links button:hover { border-color: #00ff88; color: #00ff88; }
+        .nav-links button.primary { background: #00ff88; color: #0a0a0a; border-color: #00ff88; }
+
+        .hero { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: linear-gradient(180deg, #0a0a0a 0%, #0f1a0f 50%, #0a0a0a 100%); padding: 2rem; padding-top: 5rem; }
         .logo { font-size: 5rem; margin-bottom: 1rem; }
-        h1 {
-            font-size: 4rem;
-            background: linear-gradient(90deg, #00ff88, #00cc66);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 0.5rem;
-        }
-        .tagline {
-            font-size: 1.3rem;
-            color: #888;
-            margin-bottom: 3rem;
-        }
-        .stats-bar {
-            display: flex;
-            gap: 3rem;
-            margin-bottom: 3rem;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
+        h1 { font-size: 4rem; background: linear-gradient(90deg, #00ff88, #00cc66); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.5rem; }
+        .tagline { font-size: 1.3rem; color: #888; margin-bottom: 3rem; }
+        .stats-bar { display: flex; gap: 3rem; margin-bottom: 3rem; flex-wrap: wrap; justify-content: center; }
         .stat { text-align: center; }
         .stat-value { font-size: 2rem; color: #00ff88; font-weight: bold; }
         .stat-label { font-size: 0.85rem; color: #666; }
-        .cta-btn {
-            padding: 1rem 3rem;
-            font-size: 1.2rem;
-            border: 2px solid #00ff88;
-            background: transparent;
-            color: #00ff88;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s;
-            margin: 0.5rem;
-        }
+
+        .cta-btn { padding: 1rem 3rem; font-size: 1.2rem; border: 2px solid #00ff88; background: transparent; color: #00ff88; border-radius: 8px; cursor: pointer; transition: all 0.3s; margin: 0.5rem; display: inline-block; }
         .cta-btn:hover { background: #00ff88; color: #0a0a0a; }
         .cta-btn.primary { background: #00ff88; color: #0a0a0a; }
         .cta-btn.primary:hover { background: #00cc66; }
+        .cta-btn.small { padding: 0.6rem 1.5rem; font-size: 0.9rem; }
+        .wallet-btn { padding: 1rem 2rem; font-size: 1.1rem; background: linear-gradient(135deg, #f6851b, #e2761b); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: all 0.3s; }
+        .wallet-btn:hover { transform: scale(1.05); }
 
-        /* PRICING */
-        .pricing {
-            padding: 5rem 2rem;
-            text-align: center;
-            background: #0f0f0f;
-        }
-        .pricing h2 {
-            font-size: 2.5rem;
-            color: #fff;
-            margin-bottom: 0.5rem;
-        }
+        .results { padding: 5rem 2rem; text-align: center; background: #0a0a0a; }
+        .results h2 { font-size: 2.5rem; color: #fff; margin-bottom: 2rem; }
+        .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; max-width: 1000px; margin: 0 auto; }
+        .result-card { background: #1a1a1a; border: 1px solid #333; border-radius: 12px; padding: 2rem; }
+        .result-card .big { font-size: 2.5rem; color: #00ff88; font-weight: bold; }
+        .result-card .label { color: #666; margin-top: 0.5rem; }
+
+        .pricing { padding: 5rem 2rem; text-align: center; background: #0f0f0f; }
+        .pricing h2 { font-size: 2.5rem; color: #fff; margin-bottom: 0.5rem; }
         .pricing .subtitle { color: #666; margin-bottom: 3rem; }
-        .plans {
-            display: flex;
-            gap: 2rem;
-            justify-content: center;
-            flex-wrap: wrap;
-            max-width: 1100px;
-            margin: 0 auto;
-        }
-        .plan-card {
-            background: #1a1a1a;
-            border: 1px solid #333;
-            border-radius: 16px;
-            padding: 2.5rem;
-            width: 320px;
-            transition: all 0.3s;
-        }
+        .plans { display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap; max-width: 1100px; margin: 0 auto; }
+        .plan-card { background: #1a1a1a; border: 1px solid #333; border-radius: 16px; padding: 2.5rem; width: 320px; transition: all 0.3s; }
         .plan-card:hover { border-color: #00ff88; transform: translateY(-5px); }
-        .plan-card.featured {
-            border-color: #00ff88;
-            box-shadow: 0 0 40px rgba(0,255,136,0.1);
-        }
+        .plan-card.featured { border-color: #00ff88; box-shadow: 0 0 40px rgba(0,255,136,0.1); }
         .plan-card h3 { font-size: 1.5rem; color: #fff; margin-bottom: 0.5rem; }
         .plan-card .price { font-size: 2.5rem; color: #00ff88; font-weight: bold; }
         .plan-card .period { color: #666; font-size: 0.9rem; }
-        .plan-card ul {
-            list-style: none;
-            margin: 2rem 0;
-            text-align: left;
-        }
-        .plan-card li {
-            padding: 0.5rem 0;
-            border-bottom: 1px solid #222;
-            color: #aaa;
-        }
-        .plan-card li::before { content: "✓ "; color: #00ff88; font-weight: bold; }
+        .plan-card ul { list-style: none; margin: 2rem 0; text-align: left; }
+        .plan-card li { padding: 0.5rem 0; border-bottom: 1px solid #222; color: #aaa; }
+        .plan-card li::before { content: "\2713 "; color: #00ff88; font-weight: bold; }
         .plan-card li.disabled { color: #444; }
-        .plan-card li.disabled::before { content: "✗ "; color: #444; }
+        .plan-card li.disabled::before { content: "\2717 "; color: #444; }
 
-        /* METAMASK SECTION */
-        .connect-section {
-            padding: 5rem 2rem;
-            text-align: center;
-            background: linear-gradient(180deg, #0a0a0a 0%, #0f1a0f 100%);
-        }
-        .connect-section h2 { font-size: 2.5rem; color: #fff; margin-bottom: 2rem; }
-        .wallet-btn {
-            padding: 1.2rem 2.5rem;
-            font-size: 1.1rem;
-            background: linear-gradient(135deg, #f6851b, #e2761b);
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: all 0.3s;
-        }
-        .wallet-btn:hover { transform: scale(1.05); }
-        .wallet-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-        .wallet-info {
-            margin-top: 1.5rem;
-            padding: 1rem;
-            background: #1a1a1a;
-            border-radius: 8px;
-            display: none;
-            max-width: 500px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-        .wallet-info.active { display: block; }
-        .wallet-addr { color: #00ff88; font-family: monospace; word-break: break-all; }
-        .payment-status {
-            margin-top: 1rem;
-            padding: 1rem;
-            border-radius: 8px;
-            display: none;
-        }
-        .payment-status.success { background: #0a2a0a; border: 1px solid #00ff88; color: #00ff88; display: block; }
-        .payment-status.error { background: #2a0a0a; border: 1px solid #ff4444; color: #ff4444; display: block; }
-        .payment-status.pending { background: #2a2a0a; border: 1px solid #ffaa00; color: #ffaa00; display: block; }
+        .auth-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; padding-top: 5rem; }
+        .auth-box { background: #1a1a1a; border: 1px solid #333; border-radius: 16px; padding: 3rem; width: 100%; max-width: 420px; }
+        .auth-box h2 { text-align: center; color: #fff; margin-bottom: 0.5rem; font-size: 2rem; }
+        .auth-box .subtitle { text-align: center; color: #666; margin-bottom: 2rem; }
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label { display: block; color: #888; margin-bottom: 0.4rem; font-size: 0.9rem; }
+        .form-group input, .form-group select { width: 100%; padding: 0.8rem 1rem; background: #0a0a0a; border: 1px solid #333; border-radius: 8px; color: #fff; font-size: 1rem; outline: none; }
+        .form-group input:focus, .form-group select:focus { border-color: #00ff88; }
+        .form-group select option { background: #1a1a1a; }
+        .submit-btn { width: 100%; padding: 1rem; font-size: 1.1rem; background: #00ff88; color: #0a0a0a; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: 1rem; transition: all 0.3s; }
+        .submit-btn:hover { background: #00cc66; }
+        .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .auth-switch { text-align: center; margin-top: 1.5rem; color: #666; }
+        .error-msg { color: #ff4444; text-align: center; margin-top: 1rem; font-size: 0.9rem; display: none; }
+        .success-msg { color: #00ff88; text-align: center; margin-top: 1rem; font-size: 0.9rem; display: none; }
 
-        /* FOOTER */
-        footer {
-            padding: 3rem 2rem;
-            text-align: center;
-            border-top: 1px solid #222;
-            color: #444;
-        }
-        footer a { color: #00ff88; text-decoration: none; }
+        .dashboard { padding: 6rem 2rem 2rem; min-height: 100vh; }
+        .dash-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+        .dash-header h1 { font-size: 2rem; color: #fff; }
+        .plan-badge { padding: 0.5rem 1rem; border-radius: 20px; font-weight: bold; font-size: 0.9rem; display: inline-block; }
+        .plan-badge.free { background: #333; color: #888; }
+        .plan-badge.pro { background: #00ff8820; color: #00ff88; border: 1px solid #00ff88; }
+        .plan-badge.premium { background: #ffaa0020; color: #ffaa00; border: 1px solid #ffaa00; }
+        .dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .dash-card { background: #1a1a1a; border: 1px solid #333; border-radius: 12px; padding: 1.5rem; }
+        .dash-card h3 { color: #888; font-size: 0.9rem; margin-bottom: 0.5rem; text-transform: uppercase; }
+        .dash-card .value { font-size: 2rem; color: #00ff88; font-weight: bold; }
+        .dash-card .sub { color: #666; font-size: 0.85rem; margin-top: 0.3rem; }
 
-        /* RESULTS DASHBOARD */
-        .results { padding: 5rem 2rem; text-align: center; background: #0a0a0a; }
-        .results h2 { font-size: 2.5rem; color: #fff; margin-bottom: 2rem; }
-        .results-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 1.5rem;
-            max-width: 1000px;
-            margin: 0 auto;
-        }
-        .result-card {
-            background: #1a1a1a;
-            border: 1px solid #333;
-            border-radius: 12px;
-            padding: 2rem;
-        }
-        .result-card .big { font-size: 2.5rem; color: #00ff88; font-weight: bold; }
-        .result-card .label { color: #666; margin-top: 0.5rem; }
+        .signals-section { margin-top: 2rem; }
+        .signals-section h2 { color: #fff; margin-bottom: 1rem; }
+        .signals-table { width: 100%; border-collapse: collapse; }
+        .signals-table th { background: #1a1a1a; color: #888; padding: 0.8rem; text-align: left; font-size: 0.85rem; text-transform: uppercase; border-bottom: 1px solid #333; }
+        .signals-table td { padding: 0.8rem; border-bottom: 1px solid #222; font-size: 0.9rem; }
+        .signals-table tr:hover { background: #1a1a1a; }
+        .signal-buy { color: #00ff88; font-weight: bold; }
+        .signal-sell { color: #ff4444; font-weight: bold; }
+        .no-signals { text-align: center; color: #666; padding: 3rem; background: #1a1a1a; border-radius: 12px; border: 1px solid #333; }
+
+        footer { padding: 3rem 2rem; text-align: center; border-top: 1px solid #222; color: #444; }
     </style>
 </head>
 <body>
 
-<!-- HERO -->
-<section class="hero">
-    <div class="logo">🐍</div>
-    <h1>CobraTrade</h1>
-    <p class="tagline">Bot de trading crypto autonome. IA + indicateurs techniques. Résultats prouvés.</p>
-    <div class="stats-bar">
-        <div class="stat"><div class="stat-value">72.6%</div><div class="stat-label">Win Rate</div></div>
-        <div class="stat"><div class="stat-value">435</div><div class="stat-label">Trades / 6 mois</div></div>
-        <div class="stat"><div class="stat-value">10</div><div class="stat-label">Paires supportées</div></div>
-        <div class="stat"><div class="stat-value">5m</div><div class="stat-label">Timeframe</div></div>
-    </div>
-    <a href="#pricing" class="cta-btn primary">Voir les plans</a>
-    <a href="#results" class="cta-btn">Résultats backtest</a>
-</section>
+<nav>
+    <div class="nav-logo" onclick="showPage('landing')">🐍 CobraTrade</div>
+    <div class="nav-links" id="navLinks"></div>
+</nav>
 
-<!-- RESULTS -->
-<section class="results" id="results">
-    <h2>Backtest Results</h2>
-    <p style="color:#666; margin-bottom:2rem;">Jan 2026 - Juillet 2026 | Binance | 10 paires USDT</p>
-    <div class="results-grid">
-        <div class="result-card"><div class="big">435</div><div class="label">Trades totaux</div></div>
-        <div class="result-card"><div class="big">72.6%</div><div class="label">Win Rate</div></div>
-        <div class="result-card"><div class="big">19</div><div class="label">Jours gagnants / mois</div></div>
-        <div class="result-card"><div class="big">7.88%</div><div class="label">Max Drawdown</div></div>
-        <div class="result-card"><div class="big">+2.01%</div><div class="label">Meilleur trade</div></div>
-        <div class="result-card"><div class="big">19</div><div class="label">Max wins consécutifs</div></div>
-    </div>
-</section>
-
-<!-- PRICING -->
-<section class="pricing" id="pricing">
-    <h2>Plans & Pricing</h2>
-    <p class="subtitle">Payez en crypto via MetaMask. USDC, USDT ou ETH sur Polygon.</p>
-    <div class="plans">
-        <div class="plan-card">
-            <h3>Free</h3>
-            <div class="price">$0</div>
-            <div class="period">/mois</div>
-            <ul>
-                <li>2 paires max</li>
-                <li>1 trade ouvert</li>
-                <li>5 signaux/jour</li>
-                <li>Timeframe 1h</li>
-                <li class="disabled">Backtest</li>
-                <li class="disabled">Webhooks</li>
-                <li class="disabled">Telegram</li>
-            </ul>
-            <button class="cta-btn" onclick="registerPlan('free')">Commencer</button>
+<!-- LANDING -->
+<div id="page-landing" class="page active">
+    <section class="hero">
+        <div class="logo">🐍</div>
+        <h1>CobraTrade</h1>
+        <p class="tagline">Bot de trading crypto autonome. Signaux IA + indicateurs techniques. Résultats prouvés.</p>
+        <div class="stats-bar">
+            <div class="stat"><div class="stat-value">72.6%</div><div class="stat-label">Win Rate</div></div>
+            <div class="stat"><div class="stat-value">435</div><div class="stat-label">Trades / 6 mois</div></div>
+            <div class="stat"><div class="stat-value">10</div><div class="stat-label">Paires</div></div>
+            <div class="stat"><div class="stat-value">5m</div><div class="stat-label">Timeframe</div></div>
         </div>
-        <div class="plan-card featured">
-            <h3>Pro 🐍</h3>
-            <div class="price">29 USDC</div>
-            <div class="period">/mois | ~$29</div>
-            <ul>
-                <li>10 paires</li>
-                <li>5 trades ouverts</li>
-                <li>50 signaux/jour</li>
-                <li>Timeframe 5m</li>
-                <li>Backtest complet</li>
-                <li>Webhooks</li>
-                <li>Telegram alerts</li>
-            </ul>
-            <button class="wallet-btn" onclick="startPayment('pro')">🦊 Payer avec MetaMask</button>
+        <a href="#pricing-section" class="cta-btn primary">Voir les plans</a>
+        <a href="#results-section" class="cta-btn">Résultats backtest</a>
+    </section>
+
+    <section class="results" id="results-section">
+        <h2>Backtest Results</h2>
+        <p style="color:#666; margin-bottom:2rem;">Jan 2026 - Juillet 2026 | 10 paires USDT</p>
+        <div class="results-grid">
+            <div class="result-card"><div class="big">435</div><div class="label">Trades totaux</div></div>
+            <div class="result-card"><div class="big">72.6%</div><div class="label">Win Rate</div></div>
+            <div class="result-card"><div class="big">19</div><div class="label">Jours gagnants/mois</div></div>
+            <div class="result-card"><div class="big">7.88%</div><div class="label">Max Drawdown</div></div>
+            <div class="result-card"><div class="big">+2.01%</div><div class="label">Meilleur trade</div></div>
+            <div class="result-card"><div class="big">19</div><div class="label">Max wins consecutifs</div></div>
         </div>
-        <div class="plan-card">
-            <h3>Premium ⚡</h3>
-            <div class="price">99 USDC</div>
-            <div class="period">/mois | ~$99</div>
-            <ul>
-                <li>30 paires</li>
-                <li>20 trades ouverts</li>
-                <li>Signaux illimités</li>
-                <li>Timeframe 1m</li>
-                <li>Backtest + Hyperopt</li>
-                <li>Webhooks + API</li>
-                <li>Stratégie custom</li>
-            </ul>
-            <button class="wallet-btn" onclick="startPayment('premium')">🦊 Payer avec MetaMask</button>
+    </section>
+
+    <section class="pricing" id="pricing-section">
+        <h2>Plans & Pricing</h2>
+        <p class="subtitle">Payez en crypto via MetaMask. USDC sur Polygon.</p>
+        <div class="plans">
+            <div class="plan-card">
+                <h3>Free</h3>
+                <div class="price">$0</div><div class="period">/mois</div>
+                <ul>
+                    <li>2 paires max</li>
+                    <li>5 signaux/jour</li>
+                    <li>Timeframe 1h</li>
+                    <li class="disabled">Webhooks</li>
+                    <li class="disabled">Telegram</li>
+                </ul>
+                <button class="cta-btn" onclick="goRegister('free')">Commencer</button>
+            </div>
+            <div class="plan-card featured">
+                <h3>Pro</h3>
+                <div class="price">29 USDC</div><div class="period">/mois</div>
+                <ul>
+                    <li>10 paires</li>
+                    <li>50 signaux/jour</li>
+                    <li>Timeframe 5m</li>
+                    <li>Webhooks</li>
+                    <li>Telegram alerts</li>
+                </ul>
+                <button class="wallet-btn" onclick="goRegister('pro')">Payer avec MetaMask</button>
+            </div>
+            <div class="plan-card">
+                <h3>Premium</h3>
+                <div class="price">99 USDC</div><div class="period">/mois</div>
+                <ul>
+                    <li>30 paires</li>
+                    <li>Signaux illimites</li>
+                    <li>Timeframe 1m</li>
+                    <li>Webhooks + API</li>
+                    <li>Strategie custom</li>
+                </ul>
+                <button class="wallet-btn" onclick="goRegister('premium')">Payer avec MetaMask</button>
+            </div>
+        </div>
+    </section>
+    <footer>
+        <p>CobraTrade 2026 | Trading bot base sur Freqtrade</p>
+        <p style="margin-top:0.5rem;">Trading crypto = risques. Investissez ce que vous pouvez perdre.</p>
+    </footer>
+</div>
+
+<!-- REGISTER -->
+<div id="page-register" class="page">
+    <div class="auth-page">
+        <div class="auth-box">
+            <h2>Inscription</h2>
+            <p class="subtitle" id="registerSubtitle">Creez votre compte CobraTrade</p>
+            <form id="registerForm" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="reg-email" required placeholder="votre@email.com">
+                </div>
+                <div class="form-group">
+                    <label>Mot de passe</label>
+                    <input type="password" id="reg-password" required placeholder="Minimum 6 caracteres" minlength="6">
+                </div>
+                <div class="form-group">
+                    <label>Plan</label>
+                    <select id="reg-plan">
+                        <option value="free">Free - $0/mois</option>
+                        <option value="pro">Pro - 29 USDC/mois</option>
+                        <option value="premium">Premium - 99 USDC/mois</option>
+                    </select>
+                </div>
+                <button type="submit" class="submit-btn" id="reg-btn">Creer mon compte</button>
+                <div class="error-msg" id="reg-error"></div>
+            </form>
+            <div class="auth-switch">Deja un compte ? <a onclick="showPage('login')">Se connecter</a></div>
         </div>
     </div>
-</section>
+</div>
 
-<!-- METAMASK CONNECT -->
-<section class="connect-section" id="connect">
-    <h2>Connexion MetaMask</h2>
-    <button class="wallet-btn" id="connectBtn" onclick="connectMetaMask()">🦊 Connecter MetaMask</button>
-
-    <div class="wallet-info" id="walletInfo">
-        <p>Wallet connecté :</p>
-        <p class="wallet-addr" id="walletAddr"></p>
-        <p style="margin-top:0.5rem; color:#666;">Réseau: <span id="networkName"></span></p>
+<!-- LOGIN -->
+<div id="page-login" class="page">
+    <div class="auth-page">
+        <div class="auth-box">
+            <h2>Connexion</h2>
+            <p class="subtitle">Accedez a vos signaux de trading</p>
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="login-email" required placeholder="votre@email.com">
+                </div>
+                <div class="form-group">
+                    <label>Mot de passe</label>
+                    <input type="password" id="login-password" required placeholder="Votre mot de passe">
+                </div>
+                <button type="submit" class="submit-btn" id="login-btn">Se connecter</button>
+                <div class="error-msg" id="login-error"></div>
+            </form>
+            <div class="auth-switch">Pas encore de compte ? <a onclick="showPage('register')">S'inscrire</a></div>
+        </div>
     </div>
+</div>
 
-    <div class="payment-status" id="paymentStatus"></div>
-</section>
+<!-- DASHBOARD -->
+<div id="page-dashboard" class="page">
+    <div class="dashboard">
+        <div class="dash-header">
+            <h1>Dashboard</h1>
+            <div>
+                <span class="plan-badge" id="dash-plan">FREE</span>
+                <button class="cta-btn small" onclick="logout()" style="margin-left:0.5rem;">Deconnexion</button>
+            </div>
+        </div>
 
-<footer>
-    <p>CobraTrade &copy; 2026 | Trading bot open-source basé sur <a href="https://github.com/freqtrade/freqtrade">Freqtrade</a></p>
-    <p style="margin-top:0.5rem;">Disclaimer: Trading crypto comporte des risques. Ne investissez que ce que vous pouvez vous permettre de perdre.</p>
-</footer>
+        <div class="dash-grid">
+            <div class="dash-card">
+                <h3>Plan actuel</h3>
+                <div class="value" id="dash-plan-name">Free</div>
+                <div class="sub" id="dash-plan-limit">5 signaux/jour</div>
+            </div>
+            <div class="dash-card">
+                <h3>Signaux restants aujourd hui</h3>
+                <div class="value" id="dash-signals-left">5</div>
+                <div class="sub">Reset a minuit UTC</div>
+            </div>
+            <div class="dash-card">
+                <h3>Win Rate</h3>
+                <div class="value">72.6%</div>
+                <div class="sub">Base sur 435 trades</div>
+            </div>
+            <div class="dash-card">
+                <h3>API Key</h3>
+                <div class="value" style="font-size:0.8rem;word-break:break-all;" id="dash-api-key">...</div>
+                <div class="sub">Utilisez cette cle pour acceder a l'API</div>
+            </div>
+        </div>
+
+        <div class="signals-section">
+            <h2>Signaux recents</h2>
+            <div id="signals-container">
+                <p class="no-signals">Chargement des signaux...</p>
+            </div>
+        </div>
+    </div>
+</div>
 
 <script>
-const API_BASE = "http://localhost:8081";
-let userAddress = null;
+const API = "https://cobratrade.onrender.com";
+let token = localStorage.getItem("ct_token");
+let userEmail = localStorage.getItem("ct_email");
 
-async function connectMetaMask() {
-    if (typeof window.ethereum === 'undefined') {
-        alert("MetaMask non détecté. Installez-le depuis https://metamask.io");
-        return;
-    }
-    try {
-        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
-        userAddress = accounts[0];
+function showPage(name) {
+    document.querySelectorAll(".page").forEach(function(p) { p.classList.remove("active"); });
+    document.getElementById("page-" + name).classList.add("active");
+    window.scrollTo(0, 0);
+    if (name === "dashboard" && token) loadDashboard();
+}
 
-        const chainId = await window.ethereum.request({ method: 'eth_chainId' });
-        const networks = {
-            '0x89': 'Polygon',
-            '0x1': 'Ethereum',
-            '0x38': 'BSC',
-        };
-        document.getElementById('networkName').textContent = networks[chainId] || `Chain ${chainId}`;
-        document.getElementById('walletAddr').textContent = userAddress;
-        document.getElementById('walletInfo').classList.add('active');
-        document.getElementById('connectBtn').textContent = '✓ Connecté';
-        document.getElementById('connectBtn').disabled = true;
-    } catch (err) {
-        console.error(err);
+function goRegister(plan) {
+    document.getElementById("reg-plan").value = plan;
+    document.getElementById("registerSubtitle").textContent = "Choisissez le plan " + plan.toUpperCase();
+    showPage("register");
+}
+
+function updateNav() {
+    var nav = document.getElementById("navLinks");
+    if (token && userEmail) {
+        nav.innerHTML = '<button onclick="showPage(\'dashboard\')">Dashboard</button><button onclick="logout()">Deconnexion</button>';
+    } else {
+        nav.innerHTML = '<button onclick="showPage(\'landing\')">Accueil</button><button onclick="showPage(\'login\')">Connexion</button><button class="primary" onclick="showPage(\'register\')">Inscription</button>';
     }
 }
 
-async function startPayment(plan) {
-    if (!userAddress) {
-        alert("Connectez d'abord MetaMask !");
-        return;
-    }
-
-    const status = document.getElementById('paymentStatus');
-    status.className = 'payment-status pending';
-    status.textContent = '⏳ Création de la demande de paiement...';
-    status.style.display = 'block';
-
+async function handleRegister(e) {
+    e.preventDefault();
+    var email = document.getElementById("reg-email").value;
+    var password = document.getElementById("reg-password").value;
+    var plan = document.getElementById("reg-plan").value;
+    var btn = document.getElementById("reg-btn");
+    var err = document.getElementById("reg-error");
+    btn.disabled = true; btn.textContent = "Creation..."; err.style.display = "none";
     try {
-        const resp = await fetch(`${API_BASE}/api/v1/pay/create`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                wallet_address: userAddress,
-                plan: plan,
-                token: "USDC"
-            })
+        var resp = await fetch(API + "/api/v1/auth/register", {
+            method: "POST", headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({email: email, password: password, plan: plan})
         });
-        const data = await resp.json();
-
-        if (data.to_address) {
-            // Switch to Polygon if needed
-            await switchToPolygon();
-
-            const price = plan === 'pro' ? '29000000' : '99000000';
-            // Send USDC transaction via MetaMask
-            const txHash = await sendUSDCPayment(data.to_address, price);
-
-            status.className = 'payment-status pending';
-            status.textContent = `⏳ Transaction envoyée: ${txHash}. Vérification en cours...`;
-
-            // Verify payment
-            const verifyResp = await fetch(`${API_BASE}/api/v1/pay/verify`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    tx_hash: txHash,
-                    wallet_address: userAddress,
-                    plan: plan
-                })
-            });
-            const verifyData = await verifyResp.json();
-
-            if (verifyData.status === 'verified') {
-                status.className = 'payment-status success';
-                status.innerHTML = `✅ Paiement vérifié ! Plan ${plan.toUpperCase()} activé jusqu'au ${verifyData.expires_at}`;
-            } else {
-                status.className = 'payment-status error';
-                status.textContent = `❌ Erreur: ${verifyData.message}`;
-            }
-        }
-    } catch (err) {
-        status.className = 'payment-status error';
-        status.textContent = `❌ Erreur: ${err.message}`;
-    }
+        var data = await resp.json();
+        if (!resp.ok) { err.textContent = data.detail || "Erreur"; err.style.display = "block"; return; }
+        token = data.access_token; userEmail = email;
+        localStorage.setItem("ct_token", token);
+        localStorage.setItem("ct_email", email);
+        localStorage.setItem("ct_api_key", data.api_key);
+        localStorage.setItem("ct_plan", plan);
+        updateNav(); showPage("dashboard");
+    } catch(ex) { err.textContent = "Erreur de connexion"; err.style.display = "block"; }
+    finally { btn.disabled = false; btn.textContent = "Creer mon compte"; }
 }
 
-async function switchToPolygon() {
+async function handleLogin(e) {
+    e.preventDefault();
+    var email = document.getElementById("login-email").value;
+    var password = document.getElementById("login-password").value;
+    var btn = document.getElementById("login-btn");
+    var err = document.getElementById("login-error");
+    btn.disabled = true; btn.textContent = "Connexion..."; err.style.display = "none";
     try {
-        await window.ethereum.request({
-            method: 'wallet_switchEthereumChain',
-            params: [{ chainId: '0x89' }],
+        var resp = await fetch(API + "/api/v1/auth/login", {
+            method: "POST", headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({email: email, password: password})
         });
-    } catch (err) {
-        if (err.code === 4902) {
-            await window.ethereum.request({
-                method: 'wallet_addEthereumChain',
-                params: [{
-                    chainId: '0x89',
-                    chainName: 'Polygon Mainnet',
-                    nativeCurrency: { name: 'MATIC', symbol: 'MATIC', decimals: 18 },
-                    rpcUrls: ['https://polygon-rpc.com'],
-                    blockExplorerUrls: ['https://polygonscan.com'],
-                }],
-            });
-        }
-    }
+        var data = await resp.json();
+        if (!resp.ok) { err.textContent = data.detail || "Identifiants incorrects"; err.style.display = "block"; return; }
+        token = data.access_token; userEmail = email;
+        localStorage.setItem("ct_token", token);
+        localStorage.setItem("ct_email", email);
+        localStorage.setItem("ct_api_key", data.api_key);
+        localStorage.setItem("ct_plan", data.plan);
+        updateNav(); showPage("dashboard");
+    } catch(ex) { err.textContent = "Erreur de connexion"; err.style.display = "block"; }
+    finally { btn.disabled = false; btn.textContent = "Se connecter"; }
 }
 
-async function sendUSDCPayment(toAddress, amount) {
-    // USDC on Polygon - ERC20 transfer
-    const usdcAddress = "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174";
-    const transferABI = "0xa9059cbb";
-
-    const data = transferABI +
-        toAddress.slice(2).toLowerCase().padStart(64, '0') +
-        parseInt(amount).toString(16).padStart(64, '0');
-
-    const tx = await window.ethereum.request({
-        method: 'eth_sendTransaction',
-        params: [{
-            from: userAddress,
-            to: usdcAddress,
-            data: data,
-            gas: '0x30D40',
-        }]
-    });
-    return tx;
+function logout() {
+    token = null; userEmail = null;
+    ["ct_token","ct_email","ct_api_key","ct_plan"].forEach(function(k){ localStorage.removeItem(k); });
+    updateNav(); showPage("landing");
 }
 
-async function registerPlan(plan) {
-    alert(`Plan Free activé ! Créez un compte sur l'API pour commencer.`);
+async function loadDashboard() {
+    if (!token) { showPage("login"); return; }
+    try {
+        var resp = await fetch(API + "/api/v1/user/me", { headers: {"Authorization": "Bearer " + token} });
+        if (!resp.ok) { logout(); return; }
+        var data = await resp.json();
+        var limits = {free:{name:"Free",sig:"5 signaux/jour"},pro:{name:"Pro",sig:"50 signaux/jour"},premium:{name:"Premium",sig:"Illimite"}};
+        var info = limits[data.plan] || limits.free;
+        document.getElementById("dash-plan-name").textContent = info.name;
+        document.getElementById("dash-plan-limit").textContent = info.sig;
+        document.getElementById("dash-signals-left").textContent = data.signals_today != null ? Math.max(0, info.sig === "Illimite" ? "-" : parseInt(info.sig) - data.signals_today) : "-";
+        document.getElementById("dash-api-key").textContent = data.api_key || "...";
+        var badge = document.getElementById("dash-plan");
+        badge.textContent = data.plan.toUpperCase();
+        badge.className = "plan-badge " + data.plan;
+        loadSignals();
+    } catch(e) { console.error(e); }
 }
+
+async function loadSignals() {
+    try {
+        var resp = await fetch(API + "/api/v1/signals", { headers: {"Authorization": "Bearer " + token} });
+        if (!resp.ok) return;
+        var data = await resp.json();
+        var c = document.getElementById("signals-container");
+        if (!data.signals || data.signals.length === 0) { c.innerHTML = '<p class="no-signals">Aucun signal pour le moment. Le bot scanne le marche toutes les 5 minutes.</p>'; return; }
+        var h = '<table class="signals-table"><thead><tr><th>Paire</th><th>Action</th><th>Prix</th><th>Confiance</th><th>Timeframe</th><th>Date</th></tr></thead><tbody>';
+        data.signals.forEach(function(s){
+            var cls = s.action === "buy" ? "signal-buy" : "signal-sell";
+            var d = new Date(s.timestamp).toLocaleString("fr-FR");
+            h += '<tr><td><strong>'+s.pair+'</strong></td><td class="'+cls+'">'+s.action.toUpperCase()+'</td><td>$'+s.price.toFixed(2)+'</td><td>'+(s.confidence*100).toFixed(0)+'%</td><td>'+s.timeframe+'</td><td>'+d+'</td></tr>';
+        });
+        h += '</tbody></table>';
+        c.innerHTML = h;
+    } catch(e) { console.error(e); }
+}
+
+updateNav();
+if (token && userEmail) showPage("dashboard");
 </script>
-
 </body>
 </html>
