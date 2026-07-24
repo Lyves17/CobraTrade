@@ -18,7 +18,6 @@ logging.basicConfig(
     datefmt="%Y-%m-%d %H:%M:%S",
     handlers=[
         logging.StreamHandler(sys.stdout),
-        logging.FileHandler("/freqtrade/user_data/logs/cobratrade_worker.log", mode="a"),
     ],
 )
 logger = logging.getLogger("CobraTradeWorker")
